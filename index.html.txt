@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consulta de Certificado</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; max-width: 500px; margin: auto; }
+  input { width: 100%; padding: 10px; margin-bottom: 10px; }
+  button { padding: 10px 20px; }
+  #resultado { margin-top: 20px; }
+</style>
+</head>
+<body>
+<h2>Consulta de Certificado</h2>
+<input type="text" id="busca" placeholder="Digite seu nome ou ID">
+<button onclick="pesquisar()">Buscar</button>
+<div id="resultado"></div>
+
+<script>
+async function pesquisar() {
+  const termo = document.getElementById("busca").value.trim();
+  const resultadoDiv = document.getElementById("resultado");
+
+  if (!termo) {
+    resultadoDiv.innerHTML = "Digite um nome ou ID.";
+    return;
+  }
+
+  try {
+    // URL do seu Web App do Google Apps Script
+    const url = `https://script.google.com/macros/s/AKfycbxPgPlMt_oJjPG5z-XABt5HueAcKVibffS7ogUXVwhkPwV0hVRKA7QnQT2BLB7xnMjToA/exec?termo=${encodeURIComponent(termo)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (data && data.pdf) {
+      resultadoDiv.innerHTML = `
+        <p><strong>Nome:</strong> ${data.nome}</p>
+        <p><strong>Curso:</strong> ${data.curso}</p>
+        <p><strong>ID:</strong> ${data.id}</p>
+        <a href="${data.pdf}" target="_blank">Baixar Certificado</a>
+      `;
+    } else {
+      resultadoDiv.innerHTML = "Nenhum certificado encontrado.";
+    }
+  } catch {
+    resultadoDiv.innerHTML = "Erro ao buscar certificado.";
+  }
+}
+</script>
+</body>
+</html>
